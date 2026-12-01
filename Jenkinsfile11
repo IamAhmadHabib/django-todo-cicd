@@ -66,16 +66,28 @@ pipeline {
                 sh 'docker rm -f todo_container1 || true'
                 sh 'docker rm -f todo_container2 || true'
 
-                sh 'docker build -t todo --invalid-option .'
+                sh 'docker build -t todo .'
 
                 sh 'docker run -d -p 8000:8000 --name todo_container1 todo'
                 sh 'docker run -d -p 8001:8000 --name todo_container2 todo'
 
                 echo 'Both containers are running.'
 
-                sh 'docker ps | grep todo_container'
+                sh '''
+                    echo "RUNNING CONTAINERS:"
+                    docker ps --filter name=todo_container
 
-                sleep 30
+                    test "$(docker inspect -f '{{.State.Running}}' todo_container1)" = true
+                    test "$(docker inspect -f '{{.State.Running}}' todo_container2)" = true
+
+                    echo "PORT MAPPINGS:"
+                    docker port todo_container1
+                    docker port todo_container2
+
+                    echo "Both containers verified successfully."
+                '''
+
+                sleep 90
 
                 echo 'Stopping and removing containers...'
 
@@ -83,6 +95,16 @@ pipeline {
                 sh 'docker rm todo_container1 todo_container2'
 
                 echo 'Containers stopped and removed.'
+
+                sh '''
+                    echo "CONTAINER CLEANUP VERIFICATION:"
+                    docker ps -a --filter name=todo_container
+
+                    test -z "$(docker ps -aq --filter name=todo_container1)"
+                    test -z "$(docker ps -aq --filter name=todo_container2)"
+
+                    echo "Both containers successfully removed."
+                '''
             }
         }
 
