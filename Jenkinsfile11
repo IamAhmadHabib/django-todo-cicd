@@ -8,6 +8,32 @@ pipeline {
             steps {
                 checkout scm
                 echo 'Code checked out successfully.'
+
+                sh '''
+                    echo "========================================"
+                    echo "REPOSITORY INFORMATION"
+                    echo "========================================"
+
+                    echo "Repository Name:"
+                    basename "$(git config --get remote.origin.url)" .git
+
+                    echo "Remote Repository URL:"
+                    git config --get remote.origin.url
+
+                    echo "Current Git Branch:"
+                    echo "${GIT_BRANCH:-$(git rev-parse --abbrev-ref HEAD)}"
+
+                    echo "Current Commit:"
+                    git rev-parse HEAD
+
+                    echo "Workspace Location:"
+                    pwd
+
+                    echo "Workspace Files and Directories:"
+                    ls -la
+
+                    echo "========================================"
+                '''
             }
         }
 
