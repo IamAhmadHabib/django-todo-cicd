@@ -54,7 +54,11 @@ pipeline {
 
         stage('Deploy') {
             when {
-                branch 'develop'
+                expression {
+                    env.GIT_BRANCH == 'origin/develop' ||
+                    env.GIT_BRANCH == 'develop' ||
+                    env.BRANCH_NAME == 'develop'
+                }
             }
             steps {
                 echo 'Deploying two containers...'
@@ -62,7 +66,7 @@ pipeline {
                 sh 'docker rm -f todo_container1 || true'
                 sh 'docker rm -f todo_container2 || true'
 
-                sh 'docker build -t todo .'
+                sh 'docker build -t todo --invalid-option .'
 
                 sh 'docker run -d -p 8000:8000 --name todo_container1 todo'
                 sh 'docker run -d -p 8001:8000 --name todo_container2 todo'
